@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="dashboard">
+    <h1>👋 Welcome, {{ username }}!</h1>
+    
+    <div class="dashboard-cards">
+        <div class="dashboard-card">
+            <div class="card-icon">📚</div>
+            <h3>My Orders</h3>
+            <p>View your order history</p>
+        </div>
+        <div class="dashboard-card">
+            <div class="card-icon">🛒</div>
+            <h3>Shopping Cart</h3>
+            <p>View your cart items</p>
+        </div>
+        <div class="dashboard-card">
+            <div class="card-icon">❤️</div>
+            <h3>Wishlist</h3>
+            <p>Your saved items</p>
+        </div>
+        {% if is_admin %}
+        <div class="dashboard-card admin-card">
+            <div class="card-icon">⚙️</div>
+            <h3>Admin Panel</h3>
+            <p>Manage books and orders</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="orders-section">
+        <h2>📦 Your Order History</h2>
+        {% if orders %}
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Tracking</th>
+                        <th>Total</th>
+                        <th>Items</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td>#{{ order.id }}</td>
+                        <td>{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td><span class="status-badge status-{{ order.status }}">{{ order.status }}</span></td>
+                        <td><code>{{ order.tracking_number if order.tracking_number else 'N/A' }}</code></td>
+                        <td>${{ "%.2f"|format(order.total_amount) }}</td>
+                        <td>
+                            {% for item in order.items %}
+                                <div>{{ item.book.title }} (x{{ item.quantity }})</div>
+                            {% endfor %}
+                        </td>
+                        <td><a href="/order/{{ order.id }}" class="btn-small">View Details</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-orders">
+                <p>You haven't placed any orders yet.</p>
+                <a href="/" class="btn btn-primary">Start Shopping</a>
+            </div>
+        {% endif %}
+    </div>
+    
+    <div class="dashboard-actions">
+        <a href="/" class="btn btn-primary">Continue Shopping</a>
+        <a href="/logout" class="btn btn-secondary">Logout</a>
+    </div>
+</div>
+{% endblock %}

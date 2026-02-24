@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="cart-container">
+    <h1>🛒 Shopping Cart</h1>
+    
+    {% if cart_items %}
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th>Book</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Subtotal</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cart_items %}
+                <tr>
+                    <td>
+                        <div class="cart-item">
+                            <span class="book-icon">📕</span>
+                            <div>
+                                <strong>{{ item.book.title }}</strong>
+                                <p>{{ item.book.author }}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${{ "%.2f"|format(item.book.price) }}</td>
+                    <td>
+                        <form action="{{ url_for('update_cart', book_id=item.book.id) }}" method="POST" class="quantity-form">
+                            <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.book.stock }}">
+                            <button type="submit" class="btn btn-small">Update</button>
+                        </form>
+                    </td>
+                    <td>${{ "%.2f"|format(item.book.price * item.quantity) }}</td>
+                    <td>
+                        <a href="{{ url_for('remove_from_cart', book_id=item.book.id) }}" class="btn btn-danger btn-small">Remove</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div class="cart-summary">
+            <h2>Order Summary</h2>
+            <p class="total">Total: <strong>${{ "%.2f"|format(total) }}</strong></p>
+            <a href="{{ url_for('checkout') }}" class="btn btn-primary btn-large">Proceed to Checkout</a>
+        </div>
+    {% else %}
+        <div class="empty-cart">
+            <span class="empty-icon">🛒</span>
+            <h2>Your cart is empty</h2>
+            <p>Start shopping to add books to your cart!</p>
+            <a href="/" class="btn btn-primary">Browse Books</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

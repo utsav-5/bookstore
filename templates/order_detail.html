@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <div class="order-detail">
+        <h1>📦 Order #{{ order.id }}</h1>
+        
+        <div class="order-info">
+            <div class="info-card">
+                <h3>Order Status</h3>
+                <span class="status-badge status-{{ order.status }}">{{ order.status|upper }}</span>
+            </div>
+            
+            <div class="info-card">
+                <h3>Tracking Number</h3>
+                <p class="tracking-number">{{ order.tracking_number if order.tracking_number else 'Not yet assigned' }}</p>
+            </div>
+            
+            <div class="info-card">
+                <h3>Order Date</h3>
+                <p>{{ order.created_at.strftime('%B %d, %Y at %H:%M') }}</p>
+            </div>
+            
+            <div class="info-card">
+                <h3>Total Amount</h3>
+                <p class="total">${{ order.total_amount }}</p>
+            </div>
+        </div>
+        
+        <h2>📚 Order Items</h2>
+        <table class="order-items-table">
+            <thead>
+                <tr>
+                    <th>Book</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order_items %}
+                <tr>
+                    <td>
+                        <div class="book-info">
+                            <strong>{{ item.book.title }}</strong>
+                            <small>by {{ item.book.author }}</small>
+                        </div>
+                    </td>
+                    <td>${{ item.price }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>${{ item.price * item.quantity }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div class="order-actions">
+            <a href="/dashboard" class="btn btn-secondary">← Back to Dashboard</a>
+        </div>
+        
+        <div class="tracking-timeline">
+            <h3>📍 Order Timeline</h3>
+            <div class="timeline">
+                <div class="timeline-item {% if order.status in ['processing', 'shipped', 'delivered'] %}completed{% endif %}">
+                    <div class="timeline-marker">✓</div>
+                    <div class="timeline-content">
+                        <strong>Order Placed</strong>
+                        <p>Your order has been confirmed</p>
+                    </div>
+                </div>
+                <div class="timeline-item {% if order.status in ['shipped', 'delivered'] %}completed{% endif %}">
+                    <div class="timeline-marker">✓</div>
+                    <div class="timeline-content">
+                        <strong>Processing</strong>
+                        <p>Your order is being prepared</p>
+                    </div>
+                </div>
+                <div class="timeline-item {% if order.status == 'delivered' %}completed{% endif %}">
+                    <div class="timeline-marker">✓</div>
+                    <div class="timeline-content">
+                        <strong>Shipped</strong>
+                        <p>{% if order.tracking_number %}Tracking: {{ order.tracking_number }}{% else %}In transit{% endif %}</p>
+                    </div>
+                </div>
+                <div class="timeline-item {% if order.status == 'delivered' %}completed{% endif %}">
+                    <div class="timeline-marker">✓</div>
+                    <div class="timeline-content">
+                        <strong>Delivered</strong>
+                        <p>Order has been delivered</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.order-detail {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.order-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin: 20px 0;
+}
+
+.info-card {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.info-card h3 {
+    margin: 0 0 10px 0;
+    font-size: 14px;
+    color: #666;
+}
+
+.info-card p {
+    margin: 0;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.status-processing { background: #fff3cd; color: #856404; }
+.status-shipped { background: #cce5ff; color: #004085; }
+.status-delivered { background: #d4edda; color: #155724; }
+.status-completed { background: #d4edda; color: #155724; }
+
+.tracking-number {
+    font-family: monospace;
+    font-size: 20px;
+    color: #007bff;
+}
+
+.order-items-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+}
+
+.order-items-table th,
+.order-items-table td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+.order-items-table th {
+    background: #f8f9fa;
+    font-weight: bold;
+}
+
+.book-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.book-info small {
+    color: #666;
+}
+
+.order-actions {
+    margin: 20px 0;
+}
+
+.tracking-timeline {
+    margin-top: 40px;
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #ddd;
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: 20px;
+    opacity: 0.5;
+}
+
+.timeline-item.completed {
+    opacity: 1;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -24px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ddd;
+    color: white;
+    text-align: center;
+    line-height: 20px;
+    font-size: 12px;
+}
+
+.timeline-item.completed .timeline-marker {
+    background: #28a745;
+}
+</style>
+{% endblock %}
